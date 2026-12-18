@@ -42,18 +42,18 @@ export default function ReasonDialog({
       onClick={onCancel}
     >
       <form
-        className="w-full max-w-md space-y-3 rounded-2xl bg-white p-5 text-deep"
+        className="w-full max-w-md space-y-3 rounded-sheet bg-foam p-5 text-deep shadow-float"
         onClick={(e) => e.stopPropagation()}
         onSubmit={(e) => {
           e.preventDefault();
           if (valid) onSubmit(trimmed);
         }}
       >
-        <h2 id="reason-title" className="font-display text-2xl font-semibold">
+        <h2 id="reason-title" className="text-2xl font-bold">
           Sebep gir
         </h2>
         <p className="text-sm">{question}</p>
-        <label htmlFor="reason" className="block text-sm font-bold">
+        <label htmlFor="reason" className="block text-[0.9375rem] font-semibold">
           Sebep <span className="font-normal text-mist">(üyelere e-postayla gönderilir)</span>
         </label>
         <textarea
@@ -64,7 +64,7 @@ export default function ReasonDialog({
           maxLength={MAX}
           rows={3}
           placeholder="ör. Bakım çalışması"
-          className="w-full rounded-xl border border-line p-3 focus:border-lane focus:outline-none"
+          className="w-full rounded-ctl border border-line bg-white p-3 focus:border-lane"
         />
         <p className="text-right text-xs text-mist">
           {trimmed.length}/{MAX}

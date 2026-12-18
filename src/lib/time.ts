@@ -68,6 +68,11 @@ export function weekRangeLabel(start: string): string {
   return m1 === m2 ? `${d1}–${d2} ${MONTHS[m1 - 1]}` : `${d1} ${MONTHS[m1 - 1]} – ${d2} ${MONTHS[m2 - 1]}`;
 }
 
+/** "2026-11-01" → "Kasım" */
+export function monthName(month: string): string {
+  return MONTHS[parts(month)[1] - 1];
+}
+
 /** "2026-11-01" → "Kasım 2026" */
 export function monthLabel(month: string): string {
   const [y, m] = parts(month);
@@ -84,10 +89,10 @@ export function hhmm(time: string): string {
   return time.slice(0, 5);
 }
 
-/** "17:00" → "17:00–18:00" (seanslar 1 saattir) */
+/** "17:00" → "17:00 – 18:00" (seanslar 1 saattir) */
 export function sessionRange(time: string): string {
   const h = Number(time.slice(0, 2));
-  return `${hhmm(time)}–${String(h + 1).padStart(2, "0")}:00`;
+  return `${hhmm(time)} – ${String(h + 1).padStart(2, "0")}:00`;
 }
 
 export function hoursUntil(iso: string): number {

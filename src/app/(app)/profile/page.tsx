@@ -1,8 +1,12 @@
 import { redirect } from "next/navigation";
 import { getProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { fetchMyStatus } from "@/lib/data/member";
+import { fetchMyStatus, fetchSettings } from "@/lib/data/member";
+import { poolRules } from "@/lib/rules";
 import { dateWithYear, monthLabel } from "@/lib/time";
+import { PageTitle, Row } from "@/components/ui";
+import RulesText from "@/components/rules/RulesText";
+import AcceptedNote from "@/components/rules/AcceptedNote";
 import NameForm from "./NameForm";
 import PasswordForm from "./PasswordForm";
 import MfaSection from "./MfaSection";
@@ -16,46 +20,56 @@ function nameLockedUntil(changedAt: string | null): string | null {
 export default async function ProfilePage() {
   const profile = await getProfile();
   if (!profile) redirect("/login");
-  const months = await fetchMyStatus(await createClient());
+  const supabase = await createClient();
+  const [months, settings] = await Promise.all([fetchMyStatus(supabase), fetchSettings(supabase)]);
 
   return (
-    <div className="space-y-6">
-      <h1 className="font-display text-3xl font-semibold">Profil</h1>
+    <div>
+      <div className="mb-5">
+        <PageTitle>Profil</PageTitle>
+      </div>
 
-      <section className="space-y-3 rounded-2xl bg-white p-5 ring-1 ring-line">
-        <h2 className="text-lg font-bold">Üyelik</h2>
+      <Row title="Üyelik" description="Haklar sadece o ayın seansları için geçerlidir, sonraki aya geçmez.">
         {months.length === 0 ? (
-          <p className="text-mist">Aktif üyeliğin yok. Üyelik için yönetimle görüş.</p>
+          <p>Aktif üyeliğin yok. Üyelik için yönetimle görüş.</p>
         ) : (
           <ul className="divide-y divide-line">
             {months.map((m) => (
-              <li key={m.month} className="flex justify-between py-2">
+              <li key={m.month} className="flex items-baseline justify-between py-2 first:pt-0">
                 <span>{monthLabel(m.month)}</span>
                 <span className="text-mist">
-                  {m.credits - m.used} / {m.credits} hak kaldı
+                  <span className="font-semibold text-deep tabular-nums">
+                    {m.credits - m.used}/{m.credits}
+                  </span>{" "}
+                  hak kaldı
                 </span>
               </li>
             ))}
           </ul>
         )}
-        <p className="text-sm text-mist">Bir ayın hakları sadece o ayın seansları için geçerlidir, sonraki aya devretmez.</p>
-      </section>
+      </Row>
 
-      <section className="space-y-3 rounded-2xl bg-white p-5 ring-1 ring-line">
-        <h2 className="text-lg font-bold">Bilgilerin</h2>
-        <p className="text-sm text-mist">E-posta: {profile.email}</p>
-        <NameForm currentName={profile.name} lockedUntil={nameLockedUntil(profile.nameChangedAt)} />
-      </section>
+      <Row title="Havuz kuralları" description={<AcceptedNote userId={profile.id} />}>
+        <RulesText groups={poolRules(settings)} />
+      </Row>
 
-      <section className="space-y-3 rounded-2xl bg-white p-5 ring-1 ring-line">
-        <h2 className="text-lg font-bold">Şifre</h2>
-        <PasswordForm />
-      </section>
+      <Row title="Bilgilerin" description={`Giriş e-postan: ${profile.email}`}>
+        <div className="max-w-md">
+          <NameForm currentName={profile.name} lockedUntil={nameLockedUntil(profile.nameChangedAt)} />
+        </div>
+      </Row>
 
-      <section className="space-y-3 rounded-2xl bg-white p-5 ring-1 ring-line">
-        <h2 className="text-lg font-bold">İki adımlı doğrulama</h2>
-        <MfaSection />
-      </section>
+      <Row title="Şifre" description="Değiştirmek için mevcut şifreni de girmen gerekir.">
+        <div className="max-w-md">
+          <PasswordForm />
+        </div>
+      </Row>
+
+      <Row title="İki adımlı doğrulama">
+        <div className="max-w-md">
+          <MfaSection />
+        </div>
+      </Row>
     </div>
   );
 }

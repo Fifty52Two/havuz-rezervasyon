@@ -1,20 +1,22 @@
 "use client";
 
-import { Fragment, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { book, cancel } from "@/lib/actions/booking";
 import { Button, Notice } from "@/components/ui";
-import Occupancy from "./Occupancy";
 import { dateLong, hoursUntil, sessionRange } from "@/lib/time";
 import type { SessionView } from "@/types";
 
+/** Bir seans: solda saat aralığı ve durum, sağda kulvarlar (doluluk çubuğu, "6/10", eylem). */
 export default function SessionCard({
   session,
   today,
   minCancelHours,
+  canBook,
 }: {
   session: SessionView;
   today: string;
   minCancelHours: number;
+  canBook: boolean;
 }) {
   const [pending, startTransition] = useTransition();
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
@@ -23,6 +25,7 @@ export default function SessionCard({
   const notOpen = today < session.opensOn;
   const wholeClosed = session.lanes.every((l) => l.isClosed);
   const canCancel = !started && hoursUntil(session.startsAt) >= minCancelHours;
+  const range = sessionRange(session.time);
 
   function run(action: () => Promise<{ ok: true; message?: string } | { ok: false; error: string }>) {
     setFeedback(null);
@@ -46,70 +49,106 @@ export default function SessionCard({
 
   return (
     <article
-      className={`rounded-2xl bg-white p-4 ring-1 ${session.myLane ? "ring-2 ring-mint" : "ring-line"} ${
-        started ? "opacity-60" : ""
-      }`}
+      className={`grid gap-2.5 py-[18px] md:grid-cols-[13.75rem_minmax(0,1fr)] md:gap-7 md:py-[22px] ${started ? "opacity-50" : ""}`}
     >
-      <header className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="font-display text-3xl font-semibold leading-none">{sessionRange(session.time)}</h3>
+      <div>
+        <h2 className="whitespace-nowrap text-[1.5625rem] font-bold leading-tight tracking-tight tabular-nums md:text-[1.75rem]">
+          {range}
+        </h2>
         {session.myLane ? (
-          <span className="font-bold text-mint">Kulvar {session.myLane}&apos;de yerin var</span>
+          <p className="mt-1 md:mt-2">
+            <span className="chip">Kulvar {session.myLane}&apos;desin</span>
+          </p>
         ) : (
-          status && <span className="text-sm text-mist">{status}</span>
+          status && <p className="mt-1 text-[0.9375rem] text-mist md:mt-2">{status}</p>
         )}
-      </header>
+      </div>
 
-      <ul>
-        {session.lanes.map((lane, i) => {
-          const isMine = session.myLane === lane.lane;
-          const full = lane.booked >= lane.capacity;
-          let action: React.ReactNode = null;
+      <div className="min-w-0">
+        <ul className="space-y-1">
+          {session.lanes.map((lane) => {
+            const isMine = session.myLane === lane.lane;
+            const full = lane.booked >= lane.capacity;
+            let action: React.ReactNode = null;
 
-          if (isMine) {
-            action = canCancel ? (
-              <Button variant="danger" small onClick={onCancel} disabled={pending}>
-                İptal et
-              </Button>
-            ) : (
-              <span className="text-xs text-mist">İptal süresi geçti</span>
-            );
-          } else if (lane.isClosed) {
-            action = <span className="text-sm font-bold text-rope">Kapalı</span>;
-          } else if (full) {
-            action = <span className="text-sm font-bold text-rope">Dolu</span>;
-          } else if (!started && !notOpen && !session.myLane) {
-            action = (
-              <Button small onClick={() => run(() => book({ sessionId: session.id, lane: lane.lane }))} disabled={pending}>
-                Yer ayır
-              </Button>
-            );
-          }
+            if (isMine) {
+              action = canCancel ? (
+                <Button variant="danger" small onClick={onCancel} disabled={pending} aria-label={`${range}, Kulvar ${lane.lane} rezervasyonunu iptal et`}>
+                  İptal et
+                </Button>
+              ) : (
+                <span className="text-[0.8125rem] text-mist">İptal süresi geçti</span>
+              );
+            } else if (lane.isClosed) {
+              action = null;
+            } else if (full) {
+              action = <span className="font-semibold text-rope">Dolu</span>;
+            } else if (!started && !notOpen && !session.myLane && canBook) {
+              action = (
+                <Button
+                  small
+                  onClick={() => run(() => book({ sessionId: session.id, lane: lane.lane }))}
+                  disabled={pending}
+                  aria-label={`${range}, Kulvar ${lane.lane} için yer ayır`}
+                >
+                  Yer ayır
+                </Button>
+              );
+            }
 
-          return (
-            <Fragment key={lane.lane}>
-              {i > 0 && <li aria-hidden="true" className="lane-rope my-3" />}
-              <li className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-3">
-                <span className="font-display text-xl font-semibold">Kulvar {lane.lane}</span>
-                <div>
-                  <Occupancy booked={lane.booked} capacity={lane.capacity} closed={lane.isClosed} />
-                  <p className="mt-1 text-xs text-mist">
-                    {lane.isClosed && lane.closureReason
-                      ? lane.closureReason
-                      : `${lane.booked}/${lane.capacity} dolu`}
+            return (
+              <li
+                key={lane.lane}
+                className={`-mx-2.5 grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-1.5 rounded-ctl px-2.5 py-2 md:grid-cols-[5.5rem_minmax(0,1fr)_3.4rem_8.5rem] md:gap-x-4 ${
+                  isMine ? "bg-sun-soft" : ""
+                }`}
+              >
+                <span className="whitespace-nowrap font-semibold">Kulvar {lane.lane}</span>
+                {lane.isClosed ? (
+                  <p className="col-span-full row-start-2 text-[0.9375rem] text-rope md:col-span-2 md:row-start-auto">
+                    Kapalı{!wholeClosed && lane.closureReason ? `: ${lane.closureReason}` : ""}
                   </p>
-                </div>
-                <div className="min-w-[5.5rem] text-right">{action}</div>
+                ) : (
+                  <>
+                    <LaneMeter
+                      booked={lane.booked}
+                      capacity={lane.capacity}
+                      tone={isMine ? "bg-sun" : full ? "bg-rope" : "bg-lane"}
+                    />
+                    <span
+                      className={`text-right text-[1.0625rem] font-semibold tabular-nums ${full ? "text-rope" : ""}`}
+                      aria-hidden="true"
+                    >
+                      {lane.booked}/{lane.capacity}
+                    </span>
+                  </>
+                )}
+                <div className="text-right">{action}</div>
               </li>
-            </Fragment>
-          );
-        })}
-      </ul>
+            );
+          })}
+        </ul>
 
-      {feedback && (
-        <div className="mt-3">
-          <Notice tone={feedback.ok ? "success" : "error"}>{feedback.text}</Notice>
-        </div>
-      )}
+        {feedback && (
+          <div className="mt-3">
+            <Notice tone={feedback.ok ? "success" : "error"}>{feedback.text}</Notice>
+          </div>
+        )}
+      </div>
     </article>
+  );
+}
+
+/** Kulvar doluluğu: düz çubuk. Telefonda kulvar satırının altına iner. */
+function LaneMeter({ booked, capacity, tone }: { booked: number; capacity: number; tone: string }) {
+  const pct = Math.min(100, Math.round((booked / capacity) * 100));
+  return (
+    <div
+      role="img"
+      aria-label={`${capacity} kişilik kulvarda ${booked} kişi`}
+      className="col-span-full row-start-2 h-2.5 overflow-hidden rounded-[5px] bg-foam-dim shadow-[inset_0_0_0_1px_theme(colors.line)] md:col-span-1 md:row-start-auto"
+    >
+      <div className={`h-full rounded-[5px] transition-[width] duration-300 ${tone}`} style={{ width: `${pct}%` }} />
+    </div>
   );
 }

@@ -13,6 +13,7 @@ import {
 import { fetchSettings } from "@/lib/data/member";
 import { addDays, dateLong, dateWithYear, hoursUntil, isDateString, todayTR } from "@/lib/time";
 import { uuidSchema } from "@/lib/validation";
+import { PageTitle } from "@/components/ui";
 import AdminSessionCard from "@/components/admin/AdminSessionCard";
 import CloseDayButton from "@/components/admin/CloseDayButton";
 import MemberDetail from "@/components/admin/MemberDetail";
@@ -38,15 +39,17 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="space-y-5">
-      <h1 className="font-display text-3xl font-semibold">Yönetim</h1>
-      <nav aria-label="Yönetim sekmeleri" className="flex gap-2 overflow-x-auto">
+      <PageTitle>Yönetim</PageTitle>
+      <nav aria-label="Yönetim sekmeleri" className="flex gap-1 overflow-x-auto font-semibold">
         {TABS.map((t) => (
           <Link
             key={t.id}
             href={`/admin?tab=${t.id}`}
             aria-current={tab === t.id ? "page" : undefined}
-            className={`whitespace-nowrap rounded-xl px-4 py-2 font-bold ${
-              tab === t.id ? "bg-deep text-white" : "bg-white ring-1 ring-line hover:ring-lane"
+            className={`whitespace-nowrap rounded-ctl px-3.5 py-2 ${
+              tab === t.id
+                ? "bg-foam-dim text-deep shadow-[inset_0_-3px_0_theme(colors.lane)]"
+                : "text-mist hover:bg-foam-dim hover:text-deep"
             }`}
           >
             {t.label}
@@ -71,10 +74,10 @@ async function Overview() {
     { label: "Bu haftaki rezervasyon", value: o.weekBookings },
   ];
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {stats.map((s) => (
-        <div key={s.label} className="rounded-2xl bg-white p-4 ring-1 ring-line">
-          <p className="font-display text-4xl font-bold leading-none">{s.value}</p>
+        <div key={s.label} className="rounded-ctl bg-foam-dim p-4">
+          <p className="text-4xl font-bold leading-none tabular-nums">{s.value}</p>
           <p className="mt-1 text-sm text-mist">{s.label}</p>
         </div>
       ))}
@@ -121,9 +124,9 @@ async function Members({ query, memberId, adminId }: { query: string; memberId?:
           name="q"
           defaultValue={query}
           placeholder="İsim veya e-posta"
-          className="flex-1 rounded-xl border border-line bg-white px-3 py-2.5 focus:border-lane focus:outline-none"
+          className="flex-1 rounded-ctl border border-line bg-white px-3 py-2.5 focus:border-lane"
         />
-        <button type="submit" className="rounded-xl bg-lane px-4 font-bold text-white">
+        <button type="submit" className="rounded-ctl bg-lane px-5 font-semibold text-white hover:bg-deep">
           Ara
         </button>
       </form>
@@ -131,17 +134,17 @@ async function Members({ query, memberId, adminId }: { query: string; memberId?:
       {members.length === 0 ? (
         <p className="text-mist">Üye bulunamadı.</p>
       ) : (
-        <ul className="divide-y divide-line rounded-2xl bg-white ring-1 ring-line">
+        <ul className="divide-y divide-line border-t border-line">
           {members.map((m) => (
-            <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+            <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <div className="min-w-0">
                 <Link
                   href={`/admin?tab=uyeler&uye=${m.id}${query ? `&q=${encodeURIComponent(query)}` : ""}`}
-                  className="font-bold text-lane hover:underline"
+                  className="font-semibold text-lane hover:underline"
                 >
                   {m.name}
                 </Link>
-                {m.isAdmin && <span className="ml-2 text-xs font-bold text-lane">Admin</span>}
+                {m.isAdmin && <span className="chip ml-2 py-0 text-xs">Admin</span>}
                 <p className="truncate text-sm text-mist">{m.email}</p>
                 <p className="text-sm">
                   {m.membershipUntil ? `Üyelik: ${dateWithYear(m.membershipUntil)} tarihine kadar` : "Üyelik yok"}
@@ -171,11 +174,11 @@ async function Sessions({ day }: { day: string }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Link href={dayLink(addDays(day, -1))} aria-label="Önceki gün" className="rounded-full bg-white px-3 py-1 font-display text-2xl ring-1 ring-line">
+          <Link href={dayLink(addDays(day, -1))} aria-label="Önceki gün" className="grid h-10 w-10 place-items-center rounded-ctl text-2xl text-mist hover:bg-foam-dim hover:text-deep">
             ‹
           </Link>
-          <h2 className="font-display text-2xl font-semibold">{dateLong(day)}</h2>
-          <Link href={dayLink(addDays(day, 1))} aria-label="Sonraki gün" className="rounded-full bg-white px-3 py-1 font-display text-2xl ring-1 ring-line">
+          <h2 className="text-2xl font-bold">{dateLong(day)}</h2>
+          <Link href={dayLink(addDays(day, 1))} aria-label="Sonraki gün" className="grid h-10 w-10 place-items-center rounded-ctl text-2xl text-mist hover:bg-foam-dim hover:text-deep">
             ›
           </Link>
         </div>
@@ -184,19 +187,19 @@ async function Sessions({ day }: { day: string }) {
           <label htmlFor="gun" className="sr-only">
             Tarih seç
           </label>
-          <input key={day} id="gun" name="gun" type="date" defaultValue={day} className="rounded-xl border border-line bg-white px-2 py-1.5" />
-          <button type="submit" className="rounded-xl bg-white px-3 font-bold ring-1 ring-line">
+          <input key={day} id="gun" name="gun" type="date" defaultValue={day} className="rounded-ctl border border-line bg-white px-2 py-1.5" />
+          <button type="submit" className="rounded-ctl px-4 font-semibold shadow-[inset_0_0_0_1.5px_theme(colors.line)] hover:bg-foam-dim">
             Git
           </button>
         </form>
       </div>
 
       {sessions.length === 0 ? (
-        <p className="rounded-2xl bg-white p-5 text-mist ring-1 ring-line">Bu gün için seans yok.</p>
+        <p className="py-10 text-center text-mist">Bu gün için seans yok.</p>
       ) : (
         <>
           <CloseDayButton date={day} />
-          <div className="space-y-4">
+          <div className="divide-y divide-line border-t border-line">
             {sessions.map((s) => (
               <AdminSessionCard
                 key={s.id}

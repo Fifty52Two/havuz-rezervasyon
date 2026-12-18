@@ -63,12 +63,12 @@ export default function MemberDetail({
   }
 
   return (
-    <section className="space-y-5 rounded-2xl bg-white p-5 ring-2 ring-lane">
+    <section className="space-y-5 rounded-sheet bg-foam-dim p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="font-display text-2xl font-semibold">{member.name}</h2>
+          <h2 className="text-2xl font-bold">{member.name}</h2>
           <p className="text-sm text-mist">{member.email}</p>
-          {member.isAdmin && <p className="text-sm font-bold text-lane">Admin</p>}
+          {member.isAdmin && <span className="chip mt-1 text-xs">Admin</span>}
         </div>
         <Link href={backHref} className="text-sm text-lane hover:underline">
           Listeye dön
@@ -79,7 +79,7 @@ export default function MemberDetail({
 
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <h3 className="font-bold">Üyelik ayları</h3>
+          <h3 className="font-semibold">Üyelik ayları</h3>
           <Button small disabled={pending} onClick={() => run(() => addMembershipMonth({ userId: member.id }))}>
             +1 ay ekle ({defaultCredits} hak)
           </Button>
@@ -90,7 +90,7 @@ export default function MemberDetail({
           <ul className="divide-y divide-line">
             {months.map((m) => (
               <li key={m.month} className="flex flex-wrap items-center gap-3 py-2">
-                <span className="w-28 font-bold">{monthLabel(m.month)}</span>
+                <span className="w-28 font-semibold">{monthLabel(m.month)}</span>
                 <span className="text-sm text-mist">{m.used} kullanıldı</span>
                 <label className="sr-only" htmlFor={`credits-${m.month}`}>
                   {monthLabel(m.month)} hak sayısı
@@ -102,7 +102,7 @@ export default function MemberDetail({
                   max={100}
                   value={credits[m.month] ?? m.credits}
                   onChange={(e) => setCredits({ ...credits, [m.month]: Number(e.target.value) })}
-                  className="w-20 rounded-lg border border-line px-2 py-1"
+                  className="w-20 rounded-ctl border border-line bg-white px-2 py-1"
                 />
                 <Button
                   small
@@ -133,9 +133,9 @@ export default function MemberDetail({
       </div>
 
       <form onSubmit={onWarn} className="space-y-2">
-        <h3 className="font-bold">Uyarı e-postası gönder</h3>
+        <h3 className="font-semibold">Uyarı e-postası gönder</h3>
         <Field label="Konu" id="subject" required minLength={2} maxLength={120} />
-        <label htmlFor="message" className="block text-sm font-bold">
+        <label htmlFor="message" className="block text-[0.9375rem] font-semibold">
           Mesaj
         </label>
         <textarea
@@ -144,7 +144,7 @@ export default function MemberDetail({
           required
           maxLength={2000}
           rows={4}
-          className="w-full rounded-xl border border-line p-3 focus:border-lane focus:outline-none"
+          className="w-full rounded-ctl border border-line bg-white p-3 focus:border-lane"
         />
         <Button type="submit" variant="secondary" disabled={pending}>
           E-postayı gönder

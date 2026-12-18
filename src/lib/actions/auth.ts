@@ -1,8 +1,10 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { emailSchema, nameSchema, otpSchema, passwordSchema } from "@/lib/validation";
+import { recoveryCookieName, verifyRecovery } from "@/lib/recovery";
+import { emailSchema, nameSchema, passwordSchema } from "@/lib/validation";
 import type { ActionResult } from "@/types";
 
 function appUrl(): string {
@@ -20,7 +22,7 @@ export async function login(input: { email: string; password: string }): Promise
   const { error } = await supabase.auth.signInWithPassword({ email: email.data, password: input.password });
   if (error) {
     if (error.message.includes("Email not confirmed")) {
-      return fail("E-posta adresin henüz doğrulanmamış. Gelen kutundaki kodu kullan.");
+      return fail("E-posta adresin henüz doğrulanmamış. Sana gönderdiğimiz doğrulama bağlantısına tıkla.");
     }
     // Hesabın var olup olmadığını belli etmeyen tek mesaj (OWASP A07: kullanıcı numaralandırma).
     return fail("E-posta veya şifre hatalı.");
@@ -57,17 +59,6 @@ export async function register(input: { name: string; email: string; password: s
   redirect(`/verify?email=${encodeURIComponent(email.data)}`);
 }
 
-export async function verifyEmail(input: { email: string; token: string }): Promise<ActionResult> {
-  const email = emailSchema.safeParse(input.email);
-  const token = otpSchema.safeParse(input.token);
-  if (!email.success || !token.success) return fail("Kod hatalı veya süresi dolmuş.");
-
-  const supabase = await createClient();
-  const { error } = await supabase.auth.verifyOtp({ email: email.data, token: token.data, type: "signup" });
-  if (error) return fail("Kod hatalı veya süresi dolmuş.");
-  redirect("/");
-}
-
 export async function resendVerification(input: { email: string }): Promise<ActionResult> {
   const email = emailSchema.safeParse(input.email);
   if (!email.success) return fail("Geçerli bir e-posta adresi gir.");
@@ -98,10 +89,22 @@ export async function forgotPassword(input: { email: string }): Promise<ActionRe
 export async function resetPassword(input: { password: string }): Promise<ActionResult> {
   const password = passwordSchema.safeParse(input.password);
   if (!password.success) return fail("Şifre en az 8, en fazla 72 karakter olmalı.");
+
   const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  // Yalnızca geçerli bir sıfırlama bağlantısından gelen, kullanıcıya özel imzalı izinle çalışır.
+  const jar = await cookies();
+  if (!user || !verifyRecovery(jar.get(recoveryCookieName)?.value, user.id)) {
+    return fail("Şifre sıfırlama bağlantısının süresi dolmuş. E-postayı tekrar iste.");
+  }
+
   const { error } = await supabase.auth.updateUser({ password: password.data });
   if (error) return fail("Şifre güncellenemedi. Bağlantının süresi dolmuş olabilir.");
   await supabase.auth.signOut();
+  jar.delete(recoveryCookieName);
   return { ok: true, message: "Şifren güncellendi. Yeni şifrenle giriş yapabilirsin." };
 }
 

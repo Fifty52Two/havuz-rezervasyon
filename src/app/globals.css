@@ -10,21 +10,97 @@ body {
   @apply bg-water font-sans text-deep antialiased;
 }
 
-/* Kulvar ipi: kulvarları ayıran şamandıra dizisi. Arayüzün imza öğesi. */
-.lane-rope {
-  height: 5px;
-  border-radius: 9999px;
-  background: repeating-linear-gradient(
-    90deg,
-    #d7263d 0 12px,
-    #ffffff 12px 18px,
-    #1f6fb2 18px 30px,
-    #ffffff 30px 36px
-  );
+@layer components {
+  /* Sayfa kenar boşluğu (telefonun yan güvenli alanı dahil). */
+  .gut {
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+  }
+
+  /* Ortak genişlik: menü ve sayfa aynı hizada; geniş ekranda ekranın 2/3'ü. */
+  .col {
+    @apply mx-auto w-full max-w-[1240px] min-[1200px]:w-[66.6vw];
+  }
+
+  /* Suyun üstünde duran köpük yüzey. */
+  .sheet {
+    @apply rounded-sheet bg-foam shadow-float;
+  }
+
+  .chip {
+    @apply inline-block rounded-ctl bg-sun px-2.5 py-0.5 text-sm font-semibold text-deep;
+  }
+}
+
+/* Hareketli havuz: aynı dikişsiz doku iki katmanda, farklı ölçek ve ters yönde kayar;
+   "lighten" ile ışık çizgileri birbirine karışır. Sadece transform animasyonu (GPU). */
+.pool {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  isolation: isolate;
+  background: #2ab4ed;
+}
+.pool::before,
+.pool::after {
+  content: "";
+  position: absolute;
+  background-image: url("/havuz-doku.webp");
+  will-change: transform;
+}
+.pool::before {
+  inset: -600px;
+  background-size: 600px 600px;
+  animation: pool-a 46s linear infinite;
+}
+.pool::after {
+  inset: -780px;
+  background-size: 780px 780px;
+  opacity: 0.75;
+  mix-blend-mode: lighten;
+  animation: pool-b 64s linear infinite;
+}
+@keyframes pool-a {
+  to { transform: translate3d(600px, 600px, 0); }
+}
+@keyframes pool-b {
+  from { transform: scaleX(-1) translate3d(0, 0, 0); }
+  to { transform: scaleX(-1) translate3d(780px, -780px, 0); }
+}
+
+/* Havuz kuralları penceresi: üstten kayarak iner. */
+.rules-dialog {
+  position: fixed;
+  inset: 0 0 auto 0;
+  margin: 0 auto;
+  width: calc(100% - 2rem);
+  max-width: 720px;
+  max-height: calc(100% - 2rem);
+  padding: 0;
+  border: 0;
+  overflow: auto;
+  border-radius: 0 0 20px 20px;
+  @apply bg-foam text-deep shadow-float;
+}
+.rules-dialog[open] {
+  animation: rules-drop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.rules-dialog::backdrop {
+  background: rgba(3, 58, 96, 0.5);
+}
+@keyframes rules-drop {
+  from { transform: translateY(-105%); }
+}
+@media (max-width: 767px) {
+  .rules-dialog {
+    width: 100%;
+    max-height: 100%;
+  }
 }
 
 :focus-visible {
-  outline: 3px solid #1f6fb2;
+  outline: 3px solid #0b3954;
   outline-offset: 2px;
 }
 

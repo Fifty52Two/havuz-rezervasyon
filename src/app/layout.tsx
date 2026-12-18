@@ -1,18 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible, Barlow_Condensed } from "next/font/google";
+import { Nunito } from "next/font/google";
 import "./globals.css";
 
-// Barlow Condensed: havuz skor tabelası gibi dar, okunaklı rakamlar (saatler, kulvar numaraları).
-// Atkinson Hyperlegible: telefonda, ıslak elle bile okunması kolay gövde metni.
-const display = Barlow_Condensed({
+// Nunito: yuvarlak hatlı, sıcak ve okunaklı; Türkçe karakterler (latin-ext) dahil. Değişken font, 400–700 kullanılır.
+const body = Nunito({
   subsets: ["latin", "latin-ext"],
-  weight: ["500", "600", "700"],
-  variable: "--font-display",
-});
-const body = Atkinson_Hyperlegible({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "700"],
   variable: "--font-body",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -21,15 +15,19 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0E3B5C",
+  themeColor: "#2AB4ED",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="tr" className={`${display.variable} ${body.variable}`}>
-      <body>{children}</body>
+    <html lang="tr" className={body.variable}>
+      <body>
+        <div className="pool" aria-hidden="true" />
+        {children}
+      </body>
     </html>
   );
 }

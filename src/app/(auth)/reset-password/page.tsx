@@ -39,7 +39,7 @@ export default function ResetPasswordPage() {
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <h1 className="font-display text-2xl font-semibold">Yeni şifre belirle</h1>
+      <h1 className="text-3xl font-bold tracking-tight">Yeni şifre belirle</h1>
       <Field label="Yeni şifre" id="password" type="password" autoComplete="new-password" required minLength={8} maxLength={72} />
       <Field label="Yeni şifre (tekrar)" id="password2" type="password" autoComplete="new-password" required />
       {error && <Notice tone="error">{error}</Notice>}

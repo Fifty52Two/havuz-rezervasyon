@@ -73,7 +73,7 @@ export default function MfaSection() {
       </p>
       {verifiedId ? (
         <div className="flex items-center justify-between gap-3">
-          <span className="font-bold text-mint">Açık</span>
+          <span className="font-semibold text-mint">Açık</span>
           <Button variant="danger" small onClick={disable} disabled={busy}>
             Kapat
           </Button>
@@ -82,9 +82,9 @@ export default function MfaSection() {
         <div className="space-y-3">
           {/* Supabase QR kodunu SVG data URI olarak döner. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={enrollment.qr} alt="Doğrulama uygulamasıyla tara" className="h-44 w-44 rounded-lg ring-1 ring-line" />
+          <img src={enrollment.qr} alt="Doğrulama uygulamasıyla tara" className="h-44 w-44 rounded-ctl border border-line bg-white" />
           <p className="break-all text-xs text-mist">Tarayamıyorsan bu anahtarı gir: {enrollment.secret}</p>
-          <label htmlFor="mfa-code" className="block text-sm font-bold">
+          <label htmlFor="mfa-code" className="block text-[0.9375rem] font-semibold">
             Uygulamadaki 6 haneli kod
           </label>
           <input
@@ -92,7 +92,7 @@ export default function MfaSection() {
             inputMode="numeric"
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-            className="w-40 rounded-xl border border-line px-3 py-2 text-center font-display text-2xl tracking-[0.3em] focus:border-lane focus:outline-none"
+            className="w-40 rounded-ctl border border-line bg-white px-3 py-2 text-center text-2xl font-semibold tracking-[0.3em] focus:border-lane"
           />
           <Button onClick={confirmEnroll} disabled={busy || code.length !== 6}>
             Doğrula ve aç
