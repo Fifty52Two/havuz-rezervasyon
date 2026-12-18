@@ -20,7 +20,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <h1 className="font-display text-2xl font-semibold">Şifreni sıfırla</h1>
+      <h1 className="text-3xl font-bold tracking-tight">Şifreni sıfırla</h1>
       <p className="text-sm text-mist">E-posta adresini gir, şifre sıfırlama bağlantısı gönderelim.</p>
       <Field label="E-posta" id="email" type="email" autoComplete="email" required />
       {message && <Notice tone="info">{message}</Notice>}

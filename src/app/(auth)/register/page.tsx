@@ -30,7 +30,7 @@ export default function RegisterPage() {
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <h1 className="font-display text-2xl font-semibold">Hesap oluştur</h1>
+      <h1 className="text-3xl font-bold tracking-tight">Hesap oluştur</h1>
       <Field label="Ad soyad" id="name" autoComplete="name" required minLength={2} maxLength={60} />
       <Field label="E-posta" id="email" type="email" autoComplete="email" required />
       <Field

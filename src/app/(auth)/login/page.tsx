@@ -30,7 +30,7 @@ function LoginForm() {
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <h1 className="font-display text-2xl font-semibold">Giriş yap</h1>
+      <h1 className="text-3xl font-bold tracking-tight">Giriş yap</h1>
       <Field label="E-posta" id="email" type="email" autoComplete="email" required />
       <Field label="Şifre" id="password" type="password" autoComplete="current-password" required />
       {error && <Notice tone="error">{error}</Notice>}

@@ -32,9 +32,9 @@ export default function AdminSessionCard({
   }
 
   return (
-    <article className={`rounded-2xl bg-white p-4 ring-1 ring-line ${started ? "opacity-70" : ""}`}>
+    <article className={`py-5 ${started ? "opacity-60" : ""}`}>
       <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-display text-3xl font-semibold leading-none">{sessionRange(session.time)}</h3>
+        <h3 className="text-[1.75rem] font-bold leading-none tracking-tight tabular-nums">{sessionRange(session.time)}</h3>
         {!started &&
           (session.sessionClosed ? (
             <Button small variant="secondary" disabled={pending} onClick={() => run(() => reopenSessionOrLane({ sessionId: session.id, lane: null }))}>
@@ -48,18 +48,18 @@ export default function AdminSessionCard({
       </header>
 
       {session.sessionClosed && (
-        <p className="mb-3 text-sm font-bold text-rope">Seans kapalı: {session.closureReason}</p>
+        <p className="mb-3 text-[0.9375rem] font-semibold text-rope">Seans kapalı: {session.closureReason}</p>
       )}
 
-      <ul className="space-y-3">
+      <ul className="grid gap-3 md:grid-cols-2">
         {session.lanes.map((lane) => {
           const laneBookings = bookings.filter((b) => b.lane === lane.lane);
           return (
-            <li key={lane.lane} className="rounded-xl bg-water p-3">
+            <li key={lane.lane} className="rounded-ctl bg-foam-dim p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-display text-xl font-semibold">
+                <span className="text-lg font-bold">
                   Kulvar {lane.lane}{" "}
-                  <span className="font-sans text-sm font-normal text-mist">
+                  <span className="text-[0.9375rem] font-normal tabular-nums text-mist">
                     {lane.booked}/{lane.capacity}
                   </span>
                 </span>

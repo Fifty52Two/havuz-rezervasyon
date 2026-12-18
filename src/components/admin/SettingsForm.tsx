@@ -38,7 +38,7 @@ export default function SettingsForm({ initial }: { initial: Settings }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-5 rounded-2xl bg-white p-5 ring-1 ring-line">
+    <form onSubmit={onSubmit} className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2">
         {NUMBER_FIELDS.map((f) => (
           <Field

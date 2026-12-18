@@ -1,13 +1,13 @@
 "use client";
 
-import { Suspense, useEffect, useState, useTransition, type FormEvent } from "react";
+import Link from "next/link";
+import { Suspense, useEffect, useState, useTransition } from "react";
 import { useSearchParams } from "next/navigation";
-import { resendVerification, verifyEmail } from "@/lib/actions/auth";
+import { resendVerification } from "@/lib/actions/auth";
 import { Button, Notice } from "@/components/ui";
 
-function VerifyForm() {
+function VerifyInfo() {
   const email = useSearchParams().get("email") ?? "";
-  const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [countdown, setCountdown] = useState(0);
@@ -19,15 +19,6 @@ function VerifyForm() {
     return () => clearTimeout(id);
   }, [countdown]);
 
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setError(null);
-    startTransition(async () => {
-      const result = await verifyEmail({ email, token: code });
-      if (result && !result.ok) setError(result.error);
-    });
-  }
-
   function onResend() {
     setError(null);
     setInfo(null);
@@ -35,38 +26,23 @@ function VerifyForm() {
       const result = await resendVerification({ email });
       if (!result.ok) setError(result.error);
       else {
-        setInfo("Kod yeniden gönderildi.");
+        setInfo("Bağlantı yeniden gönderildi.");
         setCountdown(60);
       }
     });
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
-      <h1 className="font-display text-2xl font-semibold">E-postanı doğrula</h1>
+    <div className="space-y-4">
+      <h1 className="text-3xl font-bold tracking-tight">E-postanı doğrula</h1>
       <p className="text-sm text-mist">
-        <span className="font-bold text-deep">{email}</span> adresine bir doğrulama kodu gönderdik. Kodu
-        aşağıya gir.
+        <span className="font-semibold text-deep">{email}</span> adresine bir doğrulama bağlantısı gönderdik.
+        Gelen kutunu (ve gerekirse spam klasörünü) aç, bağlantıya tıkla; doğrulanınca otomatik giriş yaparsın.
       </p>
-      <label htmlFor="code" className="sr-only">
-        Doğrulama kodu
-      </label>
-      <input
-        id="code"
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        value={code}
-        onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 8))}
-        placeholder="000000"
-        className="w-full rounded-xl border border-line px-3 py-3 text-center font-display text-3xl tracking-[0.4em] focus:border-lane focus:outline-none"
-      />
       {error && <Notice tone="error">{error}</Notice>}
       {info && <Notice tone="success">{info}</Notice>}
-      <Button type="submit" disabled={pending || code.length < 6} className="w-full">
-        {pending ? "Doğrulanıyor…" : "Doğrula"}
-      </Button>
       <p className="text-sm text-mist">
-        Kod gelmedi mi?{" "}
+        Bağlantı gelmedi mi?{" "}
         {countdown > 0 ? (
           <span>{countdown} sn sonra tekrar gönderebilirsin.</span>
         ) : (
@@ -75,14 +51,25 @@ function VerifyForm() {
           </Button>
         )}
       </p>
-    </form>
+      <div className="rounded-ctl bg-foam-dim px-3 py-2.5 text-sm text-mist">
+        Bu adresle zaten bir hesabın varsa yeni bağlantı gelmez.{" "}
+        <Link href="/login" className="font-semibold text-lane underline decoration-lane/40 underline-offset-4 hover:decoration-lane">
+          Giriş yap
+        </Link>{" "}
+        ya da{" "}
+        <Link href="/forgot-password" className="font-semibold text-lane underline decoration-lane/40 underline-offset-4 hover:decoration-lane">
+          şifreni sıfırla
+        </Link>
+        .
+      </div>
+    </div>
   );
 }
 
 export default function VerifyPage() {
   return (
     <Suspense>
-      <VerifyForm />
+      <VerifyInfo />
     </Suspense>
   );
 }

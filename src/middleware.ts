@@ -42,12 +42,15 @@ export async function middleware(request: NextRequest) {
   const isLoginFlow = startsWithAny(path, LOGIN_FLOW);
   const isReset = startsWithAny(path, ["/reset-password"]);
   const isMfa = startsWithAny(path, ["/mfa-challenge"]);
+  // Şifre sıfırlama sayfası yalnızca geçerli bir sıfırlama bağlantısından sonra (çerez varken) açılır.
+  // İmzanın doğrulaması sunucu action'ında (resetPassword) yapılır; burada sayfa erişimi için varlık yeterli.
+  const hasRecovery = Boolean(request.cookies.get("pw_recovery")?.value);
+
+  if (isReset) return hasRecovery ? response : redirectTo(user ? "/" : "/login");
 
   if (!user) {
-    return isLoginFlow || isReset ? response : redirectTo("/login");
+    return isLoginFlow ? response : redirectTo("/login");
   }
-
-  if (isReset) return response;
 
   // İki adımlı doğrulama açık hesaplarda ikinci adım tamamlanmadan hiçbir sayfa açılmaz.
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();

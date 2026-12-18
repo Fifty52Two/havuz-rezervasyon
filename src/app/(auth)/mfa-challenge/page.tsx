@@ -42,7 +42,7 @@ export default function MfaChallengePage() {
   return (
     <div className="space-y-4">
       <form onSubmit={onSubmit} className="space-y-4">
-        <h1 className="font-display text-2xl font-semibold">İki adımlı doğrulama</h1>
+        <h1 className="text-3xl font-bold tracking-tight">İki adımlı doğrulama</h1>
         <p className="text-sm text-mist">Doğrulama uygulamandaki 6 haneli kodu gir.</p>
         <label htmlFor="code" className="sr-only">
           Doğrulama kodu
@@ -54,7 +54,7 @@ export default function MfaChallengePage() {
           value={code}
           onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
           placeholder="000000"
-          className="w-full rounded-xl border border-line px-3 py-3 text-center font-display text-3xl tracking-[0.4em] focus:border-lane focus:outline-none"
+          className="w-full rounded-ctl border border-line bg-white px-3 py-3 text-center text-3xl font-semibold tracking-[0.4em] focus:border-lane"
         />
         {error && <Notice tone="error">{error}</Notice>}
         <Button type="submit" disabled={loading || code.length !== 6 || !factorId} className="w-full">

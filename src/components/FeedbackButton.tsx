@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { sendFeedback } from "@/lib/actions/feedback";
 import { Button, Notice } from "@/components/ui";
 
-export default function FeedbackButton() {
+export default function FeedbackButton({ className = "" }: { className?: string }) {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
@@ -32,7 +32,7 @@ export default function FeedbackButton() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="rounded-lg border border-white/30 px-3 py-1 font-bold hover:bg-white/10"
+        className={className}
       >
         Geri bildirim
       </button>
@@ -45,10 +45,10 @@ export default function FeedbackButton() {
           onClick={close}
         >
           <div
-            className="w-full max-w-md space-y-3 rounded-2xl bg-white p-5 text-deep"
+            className="w-full max-w-md space-y-3 rounded-sheet bg-foam p-5 text-deep shadow-float"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 id="feedback-title" className="font-display text-2xl font-semibold">
+            <h2 id="feedback-title" className="text-2xl font-bold">
               Geri bildirim gönder
             </h2>
             <p className="text-sm text-mist">Hata, öneri ya da şikâyetini yaz; yönetime e-postayla iletilir.</p>
@@ -61,7 +61,7 @@ export default function FeedbackButton() {
               onChange={(e) => setMessage(e.target.value)}
               maxLength={2000}
               rows={5}
-              className="w-full rounded-xl border border-line p-3 focus:border-lane focus:outline-none"
+              className="w-full rounded-ctl border border-line bg-white p-3 focus:border-lane"
             />
             {result && <Notice tone={result.ok ? "success" : "error"}>{result.text}</Notice>}
             <div className="flex justify-end gap-2">

@@ -57,7 +57,11 @@ Server runs in UTC; Turkey is UTC+3. Use `lib/time.ts` (`todayTR`, `addDays`, `w
 
 ## UI
 
-Palette in `tailwind.config.ts` (deep, water, lane, rope, mint, line, mist). Fonts: Barlow Condensed (display: times, lane numbers, counts) and Atkinson Hyperlegible (body). Signature element: `.lane-rope` divider between lanes and per-swimmer occupancy segments. Keep everything else quiet. Visible focus, reduced-motion respected.
+Palette in `tailwind.config.ts`: water (pool), foam / foam-dim (surfaces, never pure white), deep (text, never black), lane (primary action, occupancy bar), sun / sun-soft (your booking, info notes), rope (full / closed / danger), mint (success), line, mist. Font: Nunito only (variable, `--font-body`); weights 400 body, 500–600 labels and buttons, 700 headings and big numbers only, never 800+. Radii: `rounded-ctl` (10px) for controls and rows, `rounded-sheet` (18px) for surfaces.
+
+Layout: the animated pool (`.pool` in the root layout, `public/havuz-doku.webp` tiled seamlessly, two layers drifting) is the page background. Header and page are `foam` surfaces (`.sheet`) floating on it, aligned in the same `.col` (full width on phones, 2/3 of the screen from 1200px), with `.gut` side padding. Inside the sheet use hairline `divide-y` / `border-t` rows, not cards; page sections use `Row` (title column + content) from `components/ui.tsx`. Sessions show their time as a range (`17:00 – 18:00`) and lanes as `booked/capacity` with a bar. Avoid the generic AI look: no gradients, glass/blur, emoji icons or a soft shadow on every block; `shadow-float` only on surfaces that sit on the water.
+
+Rules dialog (`components/rules/RulesGate.tsx`): shown on first visit, closes only via "Okudum, onaylıyorum", acceptance is stored in localStorage per user for now (TODO: move to the database). Rule text lives in `lib/rules.ts`; booking rules come from settings, the "Havuzda" items are placeholders until management provides the real list. Visible focus, reduced-motion respected.
 
 ## Database changes
 

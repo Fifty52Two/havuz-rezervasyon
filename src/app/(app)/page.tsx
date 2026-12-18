@@ -1,7 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { fetchMyStatus, fetchSettings, fetchWeek } from "@/lib/data/member";
 import { addDays, isDateString, todayTR, weekStart } from "@/lib/time";
-import CreditsSummary from "@/components/calendar/CreditsSummary";
 import WeekView from "@/components/calendar/WeekView";
 
 export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ hafta?: string }> }) {
@@ -20,17 +19,16 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const [sessions, months] = await Promise.all([fetchWeek(supabase, start), fetchMyStatus(supabase)]);
 
   return (
-    <>
-      <CreditsSummary months={months} today={today} />
-      <WeekView
-        key={start}
-        weekStart={start}
-        prevWeek={start > minWeek ? addDays(start, -7) : null}
-        nextWeek={start < maxWeek ? addDays(start, 7) : null}
-        sessions={sessions}
-        today={today}
-        minCancelHours={settings.minCancelHours}
-      />
-    </>
+    <WeekView
+      key={start}
+      weekStart={start}
+      prevWeek={start > minWeek ? addDays(start, -7) : null}
+      nextWeek={start < maxWeek ? addDays(start, 7) : null}
+      sessions={sessions}
+      months={months}
+      today={today}
+      minCancelHours={settings.minCancelHours}
+      dailyLimit={settings.dailyLimit}
+    />
   );
 }
